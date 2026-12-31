@@ -134,7 +134,7 @@ function mix(T){if(!sound||!ac)return;const g=.5+.5*Math.sin(T*.31)*Math.sin(T*.
 
 /* ---- drawing ---- */
 const cv=$('c'),gl=cv.getContext('webgl2',{antialias:false,alpha:false,powerPreference:'low-power',preserveDrawingBuffer:false});
-const look=[0,0],aim=[0,0],mouse=[0,0];
+const look=[0,0],aim=[0,0];
 let U={},ready=false,pan=null,view,q=1;
 const W=1466,H=1073,calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 function sh(t,s){const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(o));return o}
@@ -160,7 +160,7 @@ function fit(){const cw=innerWidth,ch=innerHeight,s=Math.max(cw/W,ch/H),vw=cw/s,
   const px=Math.sqrt(cw*ch),lim=S.lite?620:1250,r=Math.min(devicePixelRatio||1,1.1/s,lim/px)*q;
   const w=Math.max(1,Math.round(cw*r)),h=Math.max(1,Math.round(ch*r));if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}
   view={s,k:1/(s*r)};
-  const cx=pan[0]+vw/2-752;aim[0]=clamp(cx*.10+mouse[0]*20,-60,60);aim[1]=clamp(mouse[1]*8,-10,10);
+  const cx=pan[0]+vw/2-752;aim[0]=clamp(cx*.10,-60,60); // only dragging the room moves the view, never the cursor
   for(const i of[0,1])look[i]+=(aim[i]-look[i])*.06}
 function draw(T){fit();gl.viewport(0,0,cv.width,cv.height);
   gl.uniform4f(U.V,pan[0],pan[1],view.k,cv.height);gl.uniform1f(U.T,T);gl.uniform1f(U.seedT,Date.now()/1000%420);
@@ -195,7 +195,7 @@ addEventListener('keydown',e=>{if(e.key==='Escape')panel(false)});
 const hot=(x,y)=>{x=pan[0]+x/view.s;y=pan[1]+y/view.s;const i=(a,b,c,d)=>x>a&&x<c&&y>b&&y<d;return i(1262,325,1335,560)?'lamp':i(95,440,350,755)?'stove':i(1105,435,1258,558)?'radio':''};
 let dn=null;
 cv.onpointerdown=e=>{dn={x:e.clientX,y:e.clientY,p:[...pan],m:0};cv.setPointerCapture(e.pointerId)};
-cv.onpointermove=e=>{if(!view)return;if(e.pointerType==='mouse'&&!calm){mouse[0]=e.clientX/innerWidth*2-1;mouse[1]=e.clientY/innerHeight*2-1}if(dn){const dx=e.clientX-dn.x,dy=e.clientY-dn.y;dn.m=Math.max(dn.m,Math.hypot(dx,dy));if(dn.m>6)pan=[dn.p[0]-dx/view.s,dn.p[1]-dy/view.s]}else cv.style.cursor=hot(e.clientX,e.clientY)?'pointer':'default'};
+cv.onpointermove=e=>{if(!view)return;if(dn){const dx=e.clientX-dn.x,dy=e.clientY-dn.y;dn.m=Math.max(dn.m,Math.hypot(dx,dy));if(dn.m>6)pan=[dn.p[0]-dx/view.s,dn.p[1]-dy/view.s]}else cv.style.cursor=hot(e.clientX,e.clientY)?'pointer':'default'};
 cv.onpointerup=e=>{if(dn&&dn.m<=6&&view){const h=hot(e.clientX,e.clientY);if(h==='lamp')lampSet=g.n.lamp>.5?0:1;else if(h==='stove')stoveSet=g.n.stove>.5?0:1;else if(h==='radio')tuned?radioOff():tune(S.st);else panel(false);g=target()}dn=null};
 cv.onpointercancel=()=>dn=null;
 paint();face();
