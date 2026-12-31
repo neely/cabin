@@ -122,6 +122,9 @@ function audio(on){sound=on;$('snd').setAttribute('aria-pressed',on);$('vroom').
 /* ---- radio: Sveriges Radio's published direct streams ---- */
 const ST=[{n:'SR Sápmi',id:224,s:'sameradion'},{n:'P4 Norrbotten',id:209,s:'p4nbtn'},{n:'P2',id:163,s:'p2'},{n:'P4 Plus',id:4951,s:'p4plus'}];
 const set=new Audio();set.preload='none';
+// phones pause the room sounds when the page is hidden, and don't always start them again
+const back=()=>{if(sound&&ac&&ac.state!=='running'&&!document.hidden)ac.resume().catch(()=>{})};
+for(const e of['visibilitychange','pointerup'])document.addEventListener(e,back);addEventListener('pageshow',back);
 set.volume=.5;$('vradio').hidden=set.volume!==.5; // iPhones only allow the side buttons
 set.volume=S.vradio**2;
 $('vroom').value=S.vroom;$('vradio').value=S.vradio; // squared, so the slider feels even to the ear
