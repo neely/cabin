@@ -46,7 +46,11 @@ To see all of this without waiting a year, open Settings and pick the month, hou
 
 If something looks wrong or you have an idea, [open an issue](https://github.com/neely/cabin/issues). Better fire, better wind, a station I should add, something that ought to wander past the window: all welcome. If it's a display problem, say which browser and device you're on, and a screenshot helps.
 
-A dog is planned, once there's artwork for it.
+Still to come:
+
+- [ ] A dog, asleep on the rug at night and sitting up by day
+- [ ] [Lovikka mittens](https://en.wikipedia.org/wiki/Lovikkavante) by the stove, in place of the generic ones
+- [ ] A map on the wall you can click to see where the cabin is
 
 ## Running it
 
@@ -77,5 +81,7 @@ To move the cabin somewhere else, change the coordinates, time zone, season date
 ## Credits and license
 
 Weather data is from MET Norway (CC BY 4.0) and Open-Meteo, the Kp index is from NOAA, and the radio belongs to Sveriges Radio. The pictures were made with an image generator and the code was written with Claude.
+
+Thanks to [Magnus Palmblad](https://github.com/magnuspalmblad) for pointing out which mittens belong on a wall in the north of Sweden.
 
 The code and pictures in this repo are under the [MIT license](LICENSE).

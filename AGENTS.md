@@ -1,6 +1,6 @@
 # Cabin: notes for agents
 
-A small finished toy, not a big build. Read README.md, make the change, push to `main`. No plan or journal files.
+A small finished toy, not a big build. Read README.md, make the change, push to `main`. No plan or journal files. What is left to do is in README.md, and the art prompts are in source/PROMPTS.md.
 
 - Use the personal git identity already in the log, not a work one.
 - Plain files in `site/`, no framework, no build step.
