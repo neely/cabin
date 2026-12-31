@@ -1,36 +1,62 @@
 # Cabin at 68 north
 
-A cozy little cabin in northern Sweden you can leave running in a browser tab. There's a window over a lake, a wood stove, a lamp, and a radio.
+A cozy little cabin in northern Sweden you can leave running in a browser tab. The sky, the weather and the radio are real. The cabin isn't.
 
-It's at [cabin.benneely.com](https://cabin.benneely.com).
+**[cabin.benneely.com](https://cabin.benneely.com)**
+
+![The cabin at night with northern lights over the lake](docs/northern-lights.jpg)
 
 The idea comes from [Kvartira 47](https://kv47.pages.dev) by [derzelass](https://derzelass.itch.io/kvartira-47), a post-Soviet apartment that runs by itself in a tab. Go look at that one first. I wanted the same kind of thing for somewhere else.
 
 I live in Charleston, SC and my office already looks out on the water, so I picked somewhere far from my normal. In winter I usually end up thinking about the great white north anyway. Think Lansing's *Endurance* (wrong pole, I know) and *The Terror*. This one has a stove and nobody gets eaten.
 
-## What's real
+## What it does
 
-The cabin isn't a real place, but it's set near Abisko, Sweden, and the window tries to match what's going on there. The sun and moon are where they should be. In late December the sun doesn't come up, and in June it doesn't go down.
+The window is set near Abisko, Sweden, and faces south.
 
-The weather and clouds come from [MET Norway](https://api.met.no), or [Open-Meteo](https://open-meteo.com) if that's down. The northern lights follow NOAA's Kp index. If the weather won't load, the page makes some up and says "simulated".
+- **Sun and moon.** Both are calculated from the actual date, time and location, including the moon's phase. In late December the sun never rises, but around noon it gets close enough to turn the sky pink. In June it never sets.
+- **Weather.** Snow, rain, fog, wind and temperature come from [MET Norway](https://api.met.no), with [Open-Meteo](https://open-meteo.com) as a backup. Low, middle and high clouds are drawn separately, and they dim and grey the light in the room.
+- **Northern lights.** They show up when it's dark, get brighter with NOAA's Kp index, and can be hidden by clouds.
+- **Seasons.** Snow and ice in winter, open water and green birches in summer, gold birches in September.
+- **Stove and lamp.** The stove burns when it's below 8 °C and the lamp comes on when it's dark. Both flicker. Tap either one to change it.
+- **Radio.** Tap it for live [Sveriges Radio](https://om.sverigesradio.se/lankar-till-ljudstrommar-for-alla-kanaler): SR Sápmi, P4 Norrbotten, P2 and P4 Plus.
+- **Sound.** Wind that follows the real wind speed, rain, and a crackling fire. These are off until you press Sound. They have their own volume, and so does the radio.
+- **Your time or theirs.** Tap the clock to switch. Abisko is six hours ahead of me for most of the year, so in winter my afternoon is their night.
 
-The radio plays live stations from [Sveriges Radio](https://om.sverigesradio.se/lankar-till-ljudstrommar-for-alla-kanaler). SR Sápmi is the most local.
+If you watch long enough after dark, there's a neighbor across the lake and an occasional snowmobile.
 
-The seasons change with the date, but I guessed at when the ice goes out and the snow comes back.
+| | |
+|---|---|
+| ![Pink twilight over snow](docs/december-noon.jpg) | ![Green birches and blue water](docs/june.jpg) |
+| Noon in late December | June |
+| ![Gold birches by the lake](docs/september.jpg) | ![Northern lights](docs/northern-lights.jpg) |
+| September | A good night |
 
-## Using it
+To see all of this without waiting a year, open Settings and pick the month, hour and weather yourself. You can also set the northern lights to Strong.
 
-Tap the radio, the lamp, or the stove. The stove burns when it's below 8 °C and the lamp comes on when it's dark, unless you change them. Tap the clock to switch between Abisko time and yours. On a phone, drag to look around. The Sound button turns on the wind, rain and fire, which are off until you ask. They have their own volume slider, and so does the radio. Settings lets you pick the hour, month and weather, and has a lite mode for slow screens.
+## What it doesn't do
+
+- The view isn't a picture of the real Abisko. The lake and mountain are made up.
+- Kp is a single number for the whole planet, updated every three hours. A bright aurora here means conditions are good, not that someone in Abisko is looking at one.
+- The dates when the ice melts, the birches turn and the snow comes back are my guesses.
+- The height of the sun and moon is squeezed so they fit in the window.
+- If the weather can't be loaded, the page makes some up and says "simulated".
+
+## Ideas and problems
+
+If something looks wrong or you have an idea, [open an issue](https://github.com/neely/cabin/issues). Better fire, better wind, a station I should add, something that ought to wander past the window: all welcome. If it's a display problem, say which browser and device you're on, and a screenshot helps.
+
+A dog is planned, once there's artwork for it.
 
 ## Running it
 
-It's plain JavaScript and one WebGL2 shader, with no build step. The site is everything in `site/`.
+It's plain JavaScript and one WebGL2 shader, with no framework and no build step. The whole site is in `site/`.
 
 ```
 python3 -m http.server -d site
 ```
 
-It deploys to Cloudflare from this repo. `wrangler.jsonc` tells it to serve `site/`, and there's nothing to build.
+It deploys to Cloudflare from this repo. `wrangler.jsonc` tells it to serve `site/`.
 
 The original pictures are in `source/`, and the scripts in `tools/` cut them into the layers the site uses:
 
@@ -46,8 +72,10 @@ python3 tools/view.py source site/art
 mkdir -p out && python3 tools/shots.py site out
 ```
 
-To move the cabin, change the coordinates, time zone, season dates, stations and place name in `site/app.js`, then make new summer and winter views. The outlines in `tools/view.py` were traced for this scene and would need redoing.
+To move the cabin somewhere else, change the coordinates, time zone, season dates, stations and place name in `site/app.js`, then make new summer and winter views. The outlines in `tools/view.py` were traced for this scene and would need redoing.
 
-## Credits
+## Credits and license
 
-The pictures were made with an image generator and the code was written with Claude.
+Weather data is from MET Norway (CC BY 4.0) and Open-Meteo, the Kp index is from NOAA, and the radio belongs to Sveriges Radio. The pictures were made with an image generator and the code was written with Claude.
+
+The code and pictures in this repo are under the [MIT license](LICENSE).
