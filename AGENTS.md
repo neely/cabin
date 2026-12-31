@@ -2,7 +2,7 @@
 
 A small finished toy, not a big build. Read README.md, make the change, push to `main`. No plan or journal files.
 
-- Commit as benaneely@gmail.com.
+- Use the personal git identity already in the log, not a work one.
 - Plain files in `site/`, no framework, no build step.
 - Edit `source/` and rerun `tools/`; do not hand-edit `site/art/`.
 - Keep README.md true when something it describes changes.
@@ -13,6 +13,6 @@ Things that look wrong but are intended:
 - Radio audio does not go through Web Audio. A stream without CORS headers would play silent.
 - Season dates in `season()` are a chosen look, not measured ice or snow dates.
 - MET Norway asks websites to identify themselves by the Origin header, which browsers send, and to credit the data. Keep the credit line in Settings.
-- Open-Meteo has a daily limit per network, so a shared office address can run out.
+- Open-Meteo has a daily limit per network, so a shared connection can run out.
 
 Not checked yet: whether Sveriges Radio's now-playing API allows requests from another site. If not, the station name shows without the song.
