@@ -28,7 +28,7 @@ It's plain JavaScript and one WebGL2 shader, with no build step. The site is eve
 python3 -m http.server -d site
 ```
 
-It's set up for Cloudflare Pages: no build command, output directory `site`.
+It deploys to Cloudflare from this repo. `wrangler.jsonc` tells it to serve `site/`, and there's nothing to build.
 
 The original pictures are in `source/`, and the scripts in `tools/` cut them into the layers the site uses:
 
