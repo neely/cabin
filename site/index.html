@@ -37,13 +37,16 @@ fieldset{border:0;padding:0;margin:0 0 14px}
 legend,.lab{padding:0;margin-bottom:6px;color:#d9b88c}
 .row{display:flex;flex-wrap:wrap;gap:6px}
 input[type=range]{width:100%;min-height:44px;accent-color:#d98a3c;margin:0}
+input.vol{width:120px}
+input.vol[hidden]{display:none}
+@media(max-width:360px){input.vol{width:84px}}
 #credit{margin:14px 0 0;font-size:17px;color:#b99a74}
 #fail{position:fixed;inset:0;display:none;place-items:center;padding:24px;text-align:center;background:#0c0a09cc}
 </style>
 </head>
 <body>
 <canvas id="c" role="img" aria-label="A timber cabin room with a stove, desk and lamp, and a window onto a frozen lake and a low mountain"></canvas>
-<div class="bar"><div><div id="tuner" hidden><span id="station"></span><button id="next" aria-label="Next station">Next</button></div><div id="line"><button id="flip"></button><span id="status"></span></div></div><div id="acts"><button id="snd" aria-pressed="false" title="Wind, rain and the fire">Sound</button><button id="open" aria-expanded="false" aria-controls="panel">Settings</button></div></div>
+<div class="bar"><div><div id="tuner" hidden><span id="station"></span><button id="next" aria-label="Next station">Next</button><input class="vol" id="vradio" type="range" min="0" max="1" step="0.01" aria-label="Radio volume" title="Radio volume"></div><div id="line"><button id="flip"></button><span id="status"></span></div></div><div id="acts"><input class="vol" id="vroom" type="range" min="0" max="1" step="0.01" aria-label="Wind, rain and fire volume" title="Wind, rain and fire volume" hidden><button id="snd" aria-pressed="false" title="Wind, rain and the fire">Sound</button><button id="open" aria-expanded="false" aria-controls="panel">Settings</button></div></div>
 <div id="panel" hidden>
   <fieldset><legend>Time</legend><div class="row" data-k="time"><button data-v="true">Abisko time</button><button data-v="match">My time</button><button data-v="pick">Choose</button></div>
   <div id="picks" hidden><label for="hour" class="lab" id="hl">Hour</label><input id="hour" type="range" min="0" max="24" step="0.1"><label for="mon" class="lab" id="ml">Month</label><input id="mon" type="range" min="0" max="11" step="1"></div></fieldset>
