@@ -97,12 +97,17 @@ function status(g){const w=g.w,b=[];
   $('status').textContent=b.join(' · ')}
 
 /* ---- sound: wind, a crackling stove and tuning hiss, all made on the fly ---- */
-let ac,bus,windG,windF,gustG,gustF,fireG,emberG,rainG,hissG;
+let ac,bus,windG,windF,gustG,gustF,fireG,emberG,rainG,hissG,jetG;
+// now and then a pine log lets go of a jet of burning resin, for a second or three
+let J={t:-99,n:1,x:.5,y:.7,a:1},jetAt=0,jetNow=0;
+function jets(T){if(jetAt-T>30)jetAt=T;const on=S.wood==='pine'&&cur.n.stove>.3;
+  if(on&&T>jetAt){const r=Math.random,side=r()<.5;J={t:T,n:1+r()*2.2,x:side?.30+r()*.12:.58+r()*.12,y:.70+r()*.08,a:side?.35+r()*.6:Math.PI-.35-r()*.6};jetAt=T+J.n+5+r()*13}
+  const u=(T-J.t)/J.n;jetNow=on&&u>0&&u<1?Math.min(1,u*J.n*9)*Math.min(1,(1-u)*3.2):0;gl.uniform4f(U.jet,J.x,J.y,J.a,jetNow)}
 function desk(){if(!ac){ac=new(window.AudioContext||window.webkitAudioContext)();bus=ac.createGain();bus.gain.value=S.vroom**2;bus.connect(ac.destination);
     const n=ac.sampleRate*4,b=ac.createBuffer(1,n,ac.sampleRate),x=b.getChannelData(0),wh=ac.createBuffer(1,n,ac.sampleRate),y=wh.getChannelData(0);
     let q=0;for(let i=0;i<n;i++){const r=Math.random()*2-1;y[i]=r;q=q*.98+r*.02;x[i]=q*6}
     const mk=(buf,type,f,Q)=>{const s=ac.createBufferSource(),F=ac.createBiquadFilter(),G=ac.createGain();s.buffer=buf;s.loop=true;F.type=type;F.frequency.value=f;F.Q.value=Q;G.gain.value=0;s.connect(F).connect(G).connect(bus);s.start();return[F,G]};
-    [windF,windG]=mk(b,'bandpass',320,1.1);[gustF,gustG]=mk(wh,'bandpass',620,7);[,fireG]=mk(b,'lowpass',260,.5);[,emberG]=mk(wh,'bandpass',1100,.5);[,rainG]=mk(wh,'highpass',1500,.4);[,hissG]=mk(wh,'bandpass',2400,.6);hissG.disconnect();hissG.connect(ac.destination); // tuning hiss belongs to the radio
+    [windF,windG]=mk(b,'bandpass',320,1.1);[gustF,gustG]=mk(wh,'bandpass',620,7);[,fireG]=mk(b,'lowpass',260,.5);[,emberG]=mk(wh,'bandpass',1100,.5);[,rainG]=mk(wh,'highpass',1500,.4);[,jetG]=mk(wh,'bandpass',3400,.8);[,hissG]=mk(wh,'bandpass',2400,.6);hissG.disconnect();hissG.connect(ac.destination); // tuning hiss belongs to the radio
     const pop=()=>{if(sound&&cur&&cur.n.stove>.3){const s=ac.createBufferSource(),n=ac.sampleRate*.03|0,c=ac.createBuffer(1,n,ac.sampleRate),y=c.getChannelData(0);for(let i=0;i<n;i++)y[i]=(Math.random()*2-1)*Math.exp(-i/(n*.12));
         const F=ac.createBiquadFilter(),G=ac.createGain();F.type='bandpass';F.frequency.value=900+Math.random()*3500;const pine=S.wood==='pine';if(pine&&Math.random()<.10)snap();G.gain.value=pine?.16+Math.random()**2*.95:.10+Math.random()**3*.55; // resin pops harder than birch
         s.buffer=c;s.connect(F).connect(G).connect(bus);s.start()}
@@ -112,7 +117,7 @@ function desk(){if(!ac){ac=new(window.AudioContext||window.webkitAudioContext)()
         const F=ac.createBiquadFilter(),G=ac.createGain();F.type='bandpass';F.frequency.value=k?3000+Math.random()*3500:1300;F.Q.value=.6;G.gain.value=k?.35*Math.random():1.1;s.buffer=c;s.connect(F).connect(G).connect(bus);s.start(ac.currentTime+(k?.03+Math.random()*.25:0))}};
     pop()}
   ac.resume()}
-function audio(on){sound=on;$('snd').setAttribute('aria-pressed',on);$('vroom').hidden=!on;if(on)desk();else if(ac)for(const G of[windG,gustG,fireG,emberG,rainG])G.gain.setTargetAtTime(0,ac.currentTime,.2)}
+function audio(on){sound=on;$('snd').setAttribute('aria-pressed',on);$('vroom').hidden=!on;if(on)desk();else if(ac)for(const G of[windG,gustG,fireG,emberG,rainG,jetG])G.gain.setTargetAtTime(0,ac.currentTime,.2)}
 
 /* ---- radio: Sveriges Radio's published direct streams ---- */
 const ST=[{n:'SR Sápmi',id:224,s:'sameradion'},{n:'P4 Norrbotten',id:209,s:'p4nbtn'},{n:'P2',id:163,s:'p2'},{n:'P4 Plus',id:4951,s:'p4plus'}];
@@ -144,7 +149,7 @@ function mix(T){if(!sound||!ac)return;const g=.5+.5*Math.sin(T*.31)*Math.sin(T*.
   to(windG.gain,(.10+.9*w)*(.4+g)*.9,.6);to(windF.frequency,240+g*260+cur.n.wind*12,.8);   // a draught even on a still day
   to(gustG.gain,w*w*g*.22,.7);to(gustF.frequency,480+g*420+cur.n.wind*10,.9);                // a whistle once it blows
   to(rainG.gain,cur.n.rain*.05,.8);
-  to(fireG.gain,cur.n.stove*(.12+.05*g),.4);to(emberG.gain,cur.n.stove*(.008+.006*Math.random()),.12)}
+  to(fireG.gain,cur.n.stove*(.12+.05*g),.4);to(jetG.gain,jetNow*(.10+.07*Math.random()),.05);to(emberG.gain,cur.n.stove*(.008+.006*Math.random()),.12)}
 
 /* ---- drawing ---- */
 const cv=$('c'),gl=cv.getContext('webgl2',{antialias:false,alpha:false,powerPreference:'low-power',preserveDrawingBuffer:false});
@@ -182,6 +187,7 @@ function fit(){const ch=innerHeight,cw=Math.min(innerWidth,ch*WIDEST),s=Math.max
   for(const i of[0,1])look[i]+=(aim[i]-look[i])*.06}
 function draw(T){fit();gl.viewport(0,0,cv.width,cv.height);
   gl.uniform4f(U.V,pan[0],pan[1],view.k,cv.height);gl.uniform1f(U.T,T);gl.uniform1f(U.seedT,Date.now()/1000%420);
+  jets(T);
   for(const i in cur.n)if(U[i])gl.uniform1f(U[i],cur.n[i]);
   for(const i in cur.v)if(U[i])gl.uniform3fv(U[i],cur.v[i]);
   gl.uniform2fv(U.par,look);gl.uniform2fv(U.sun,cur.sun);gl.uniform2fv(U.moon,cur.moon);gl.drawArrays(gl.TRIANGLES,0,3)}
@@ -218,7 +224,7 @@ cv.onpointerup=e=>{if(dn&&dn.m<=6&&view){const h=hot(e.clientX,e.clientY);if(h==
 cv.onpointercancel=()=>dn=null;
 /* ---- things to look at up close ---- */
 let noteT;const note=t=>{$('note').textContent=t;$('note').classList.add('on');clearTimeout(noteT);noteT=setTimeout(()=>$('note').classList.remove('on'),4500)};
-const tellWood=()=>note(S.wood==='pine'?'Pine. Full of resin, so it burns bright and spits.':'Birch. A steady flame and a soft crackle.');
+const tellWood=()=>{jetAt=0;note(S.wood==='pine'?'Pine. Full of resin, so it burns bright, spits and hisses.':'Birch. A steady flame and a soft crackle.')};
 const open=h=>{panel(false);$('lookin').innerHTML=h;const d=$('look');if(!d.open)d.showModal();d.scrollTop=0};
 $('shut').onclick=()=>$('look').close();$('look').onclick=e=>{if(e.target===$('look'))$('look').close()};
 const showMap=()=>open(`<h2 id="lookt">You are here</h2><p class="by">Abisko, 68° 21′ N, 18° 49′ E</p><img src="art/map.svg" width="900" height="717" alt="Map of the far north of Sweden and Norway. Abisko is marked on the south shore of the lake Torneträsk, on the railway between Kiruna and Narvik.">

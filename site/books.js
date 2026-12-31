@@ -1,7 +1,7 @@
 // The shelf. Passages are as printed, checked against the scanned pages. All are out of copyright.
 window.CABIN_BOOKS=[
 {t:'Nordisk familjebok',by:'Uppslagsverk, tredje upplagan',y:1923,c:'#3c5876',h:'',
- note:'An encyclopedia, looking up where you are. Magnus Palmblad found this one.',
+ note:'A common encyclopedia in Swedish homes from the late 1800s to the mid 1900s. This is its entry for where you are.',
  src:'https://runeberg.org/nfda/0041.html',p:[
  '<b>Abisko</b>, Svenska turistföreningens största och mest betydande turiststation, belägen inom Abisko nationalpark, i Jukkasjärvi socken av Norrbottens län, nära intill Abiskojokks hållplats vid Luleå–Ofotenbanan (36 km från Riksgränsens station). En befälsbostad från järnvägsbygget inköptes för turiständamål 1902 av turistföreningen.',
  'Turiststationen (395 m ö. h.), som har 68 rum samt sällskapsrum, samlingslokaler, badhus m. m., är öppen från midsommartiden till början av sept. Midnattssolen ses från turiststationen under större delen av juni och början av juli.',

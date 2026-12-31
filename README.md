@@ -19,7 +19,7 @@ The window is set near Abisko, Sweden, and faces south.
 - **Northern lights.** They show up when it's dark, get brighter with NOAA's Kp index, and can be hidden by clouds.
 - **Seasons.** Snow and ice in winter, open water and green birches in summer, gold birches in September.
 - **Stove and lamp.** The stove burns when it's below 8 °C and the lamp comes on when it's dark. Both flicker. Tap either one to change it.
-- **Firewood.** Tap the woodbox to switch between birch and pine. Birch burns steady with a soft crackle. Pine is full of resin, so it burns brighter, jumps more, and pops.
+- **Firewood.** Tap the woodbox to switch between birch and pine. Birch burns steady with a soft crackle. Pine is full of resin, so it burns brighter, jumps more, and pops. Now and then a jet of burning resin shoots out of a log.
 - **Map.** Tap the map of Sweden to see where you are.
 - **Books.** Tap the shelf. There's a 1923 encyclopedia entry on Abisko, a chapter of *Nils Holgersson*, and New Year aboard the *Vega*, frozen in near the Bering Strait. They're in Swedish. It is a Swedish cabin.
 - **Radio.** Tap it for live [Sveriges Radio](https://om.sverigesradio.se/lankar-till-ljudstrommar-for-alla-kanaler): SR Sápmi, P4 Norrbotten, P2 and P4 Plus.
