@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Cabin at 68 north</title>
+<meta name="claude:search" content="An ambient lo-fi room to leave running in a tab: a small timber cabin in northern Sweden with a window over a frozen lake. Sun, moon and sky follow the real position over Abisko, with live or simulated weather and northern lights. The view changes with the seasons, the lamp and stove light, and the old radio plays live Swedish stations. Similar to Kvartira 47 or a lo-fi window scene.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=VT323&display=swap">
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;height:100dvh;overflow:hidden;background:#0c0a09;color:#f1e3cc;font:20px/1.25 VT323,ui-monospace,monospace}
+canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
+.bar{position:fixed;left:0;right:0;bottom:0;padding:44px 12px 10px 16px;display:flex;gap:12px;align-items:center;justify-content:space-between;background:linear-gradient(transparent,#0c0a09cc);pointer-events:none;transition:opacity .8s}
+.quiet .bar{opacity:0}
+.bar>*{pointer-events:auto}
+.bar{align-items:flex-end}
+#line{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;text-shadow:0 1px 3px #000}
+#tuner{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;margin-bottom:8px;text-shadow:0 1px 3px #000}
+#tuner[hidden]{display:none}
+button,select,input{font:inherit;color:inherit}
+button{min-height:44px;padding:0 14px;background:#241a14e0;border:1px solid #6b4c34;border-radius:4px;cursor:pointer;white-space:nowrap}
+button[aria-pressed=true]{background:#d98a3c;color:#1b110a;border-color:#d98a3c}
+:focus-visible{outline:2px solid #ffd28a;outline-offset:2px}
+#panel{position:fixed;right:12px;bottom:calc(var(--bar,60px) + 8px);width:min(360px,calc(100vw - 24px));max-height:calc(100dvh - var(--bar,60px) - 24px);overflow:auto;padding:14px 16px 16px;background:#1a120df2;border:1px solid #6b4c34;border-radius:6px}
+#panel[hidden]{display:none}
+fieldset{border:0;padding:0;margin:0 0 14px}
+legend,.lab{padding:0;margin-bottom:6px;color:#d9b88c}
+.row{display:flex;flex-wrap:wrap;gap:6px}
+input[type=range]{width:100%;min-height:44px;accent-color:#d98a3c;margin:0}
+#fail{position:fixed;inset:0;display:none;place-items:center;padding:24px;text-align:center;background:#0c0a09cc}
+</style>
+</head>
+<body>
+<canvas id="c" role="img" aria-label="A timber cabin room with a stove, desk and lamp, and a window onto a frozen lake and a low mountain"></canvas>
+<div class="bar"><div><div id="tuner" hidden><span id="station"></span><button id="next" aria-label="Next station">Next</button></div><div id="line"><button id="flip"></button><span id="status"></span></div></div><button id="open" aria-expanded="false" aria-controls="panel">Settings</button></div>
+<div id="panel" hidden>
+  <fieldset><legend>Time</legend><div class="row" data-k="time"><button data-v="true">Abisko time</button><button data-v="match">My time</button><button data-v="pick">Choose</button></div>
+  <div id="picks" hidden><label for="hour" class="lab" id="hl">Hour</label><input id="hour" type="range" min="0" max="24" step="0.1"><label for="mon" class="lab" id="ml">Month</label><input id="mon" type="range" min="0" max="11" step="1"></div></fieldset>
+  <fieldset><legend>Weather</legend><div class="row" data-k="wx"><button data-v="live">Live</button><button data-v="clear">Clear</button><button data-v="cloud">Cloudy</button><button data-v="snow">Snow</button><button data-v="storm">Blizzard</button><button data-v="fog">Fog</button><button data-v="rain">Rain</button></div></fieldset>
+  <fieldset><legend>Northern lights</legend><div class="row" data-k="au"><button data-v="live">Live</button><button data-v="strong">Strong</button><button data-v="off">Off</button></div></fieldset>
+  <fieldset><legend>Season</legend><div class="row" data-k="view"><button data-v="auto">By the date</button><button data-v="winter">Winter</button><button data-v="summer">Summer</button><button data-v="autumn">Autumn</button></div></fieldset>
+  <fieldset><legend>Lamp and stove</legend><div class="row" data-k="fire"><button data-v="auto">With the dark</button><button data-v="on">Lit</button><button data-v="off">Out</button></div></fieldset>
+  <fieldset><legend>Radio (Sveriges Radio, live)</legend><div class="row" id="stations"></div></fieldset>
+  <fieldset style="margin:0"><legend>Room</legend><div class="row"><button id="snd" aria-pressed="false">Wind and fire sounds</button><button id="lite" aria-pressed="false">Lite mode</button><button id="full">Full screen</button></div></fieldset>
+</div>
+<div id="fail"><p>This browser can't run WebGL2, so the cabin can't be drawn here. Try another browser or device.</p></div>
+
+<script src="shader.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
