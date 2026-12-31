@@ -1,6 +1,8 @@
 # Cabin at 68 north
 
-A small cabin in northern Sweden that you can leave open in a browser tab. There's a window over a lake, a wood stove, a lamp, and a radio.
+A cozy little cabin in northern Sweden you can leave running in a browser tab. There's a window over a lake, a wood stove, a lamp, and a radio.
+
+It's at [cabin.benneely.com](https://cabin.benneely.com).
 
 The idea comes from [Kvartira 47](https://kv47.pages.dev) by [derzelass](https://derzelass.itch.io/kvartira-47), a post-Soviet apartment that runs by itself in a tab. Go look at that one first. I wanted the same kind of thing for somewhere else.
 

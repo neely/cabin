@@ -135,6 +135,7 @@ function mix(T){if(!sound||!ac)return;const g=.5+.5*Math.sin(T*.31)*Math.sin(T*.
 /* ---- drawing ---- */
 const cv=$('c'),gl=cv.getContext('webgl2',{antialias:false,alpha:false,powerPreference:'low-power',preserveDrawingBuffer:false});
 const look=[0,0],aim=[0,0];
+let moved=false;
 let U={},ready=false,pan=null,view,q=1;
 const W=1466,H=1073,calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 function sh(t,s){const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(o));return o}
@@ -154,12 +155,15 @@ async function boot(){
     if(i<6){gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR)}else gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
     gl.uniform1i(U[u],i)}));
   ready=true}
-function fit(){const cw=innerWidth,ch=innerHeight,s=Math.max(cw/W,ch/H),vw=cw/s,vh=ch/s; // cover, and drag to look around
-  if(!pan)pan=[752-vw/2,(H-vh)*.12];
+// Wide screens get borders at the sides instead of a tighter crop. Tall screens fill, and drag to look around.
+const WIDEST=1.72;
+function fit(){const ch=innerHeight,cw=Math.min(innerWidth,ch*WIDEST),s=Math.max(cw/W,ch/H),vw=cw/s,vh=ch/s,off=(innerWidth-cw)/2;
+  if(!view||view.cw!==cw||view.off!==off){cv.style.left=off+'px';cv.style.width=cw+'px';document.documentElement.style.setProperty('--side',off+'px')}
+  if(!pan||!moved)pan=[752-vw/2,0];
   pan[0]=clamp(pan[0],0,W-vw);pan[1]=clamp(pan[1],0,H-vh);
   const px=Math.sqrt(cw*ch),lim=S.lite?620:1250,r=Math.min(devicePixelRatio||1,1.1/s,lim/px)*q;
   const w=Math.max(1,Math.round(cw*r)),h=Math.max(1,Math.round(ch*r));if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}
-  view={s,k:1/(s*r)};
+  view={s,off,cw,k:1/(s*r)};
   const cx=pan[0]+vw/2-752;aim[0]=clamp(cx*.10,-60,60); // only dragging the room moves the view, never the cursor
   for(const i of[0,1])look[i]+=(aim[i]-look[i])*.06}
 function draw(T){fit();gl.viewport(0,0,cv.width,cv.height);
@@ -192,10 +196,10 @@ $('open').onclick=()=>panel($('panel').hidden);
 let idle;const wake=()=>{document.body.classList.remove('quiet');clearTimeout(idle);idle=setTimeout(()=>{if($('panel').hidden&&!document.activeElement?.matches(':focus-visible'))document.body.classList.add('quiet')},7000)};
 for(const e of['pointermove','pointerdown','keydown'])addEventListener(e,wake);wake();
 addEventListener('keydown',e=>{if(e.key==='Escape')panel(false)});
-const hot=(x,y)=>{x=pan[0]+x/view.s;y=pan[1]+y/view.s;const i=(a,b,c,d)=>x>a&&x<c&&y>b&&y<d;return i(1262,325,1335,560)?'lamp':i(95,440,350,755)?'stove':i(1105,435,1258,558)?'radio':''};
+const hot=(x,y)=>{x=pan[0]+(x-view.off)/view.s;y=pan[1]+y/view.s;const i=(a,b,c,d)=>x>a&&x<c&&y>b&&y<d;return i(1262,325,1335,560)?'lamp':i(95,440,350,755)?'stove':i(1105,435,1258,558)?'radio':''};
 let dn=null;
 cv.onpointerdown=e=>{dn={x:e.clientX,y:e.clientY,p:[...pan],m:0};cv.setPointerCapture(e.pointerId)};
-cv.onpointermove=e=>{if(!view)return;if(dn){const dx=e.clientX-dn.x,dy=e.clientY-dn.y;dn.m=Math.max(dn.m,Math.hypot(dx,dy));if(dn.m>6)pan=[dn.p[0]-dx/view.s,dn.p[1]-dy/view.s]}else cv.style.cursor=hot(e.clientX,e.clientY)?'pointer':'default'};
+cv.onpointermove=e=>{if(!view)return;if(dn){const dx=e.clientX-dn.x,dy=e.clientY-dn.y;dn.m=Math.max(dn.m,Math.hypot(dx,dy));if(dn.m>6)moved=true,pan=[dn.p[0]-dx/view.s,dn.p[1]-dy/view.s]}else cv.style.cursor=hot(e.clientX,e.clientY)?'pointer':'default'};
 cv.onpointerup=e=>{if(dn&&dn.m<=6&&view){const h=hot(e.clientX,e.clientY);if(h==='lamp')lampSet=g.n.lamp>.5?0:1;else if(h==='stove')stoveSet=g.n.stove>.5?0:1;else if(h==='radio')tuned?radioOff():tune(S.st);else panel(false);g=target()}dn=null};
 cv.onpointercancel=()=>dn=null;
 paint();face();

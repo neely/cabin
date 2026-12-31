@@ -5,13 +5,19 @@
 <title>Cabin at 68 north</title>
 <meta name="claude:search" content="An ambient lo-fi room to leave running in a tab: a small timber cabin in northern Sweden with a window over a frozen lake. Sun, moon and sky follow the real position over Abisko, with live or simulated weather and northern lights. The view changes with the seasons, the lamp and stove light, and the old radio plays live Swedish stations. Similar to Kvartira 47 or a lo-fi window scene.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="A cozy little cabin in northern Sweden you can leave running: real sky and weather, northern lights, a wood stove and a radio.">
+<meta property="og:title" content="Cabin at 68 north">
+<meta property="og:description" content="A cozy little cabin in northern Sweden you can leave running: real sky and weather, northern lights, a wood stove and a radio.">
+<meta property="og:image" content="https://cabin.benneely.com/art/preview.jpg">
+<meta property="og:url" content="https://cabin.benneely.com/">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=VT323&display=swap">
 <style>
 :root{color-scheme:dark}
 *{box-sizing:border-box}
 body{margin:0;height:100dvh;overflow:hidden;background:#0c0a09;color:#f1e3cc;font:20px/1.25 VT323,ui-monospace,monospace}
-canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
-.bar{position:fixed;left:0;right:0;bottom:0;padding:44px 12px 10px 16px;display:flex;gap:12px;align-items:center;justify-content:space-between;background:linear-gradient(transparent,#0c0a09cc);pointer-events:none;transition:opacity .8s}
+canvas{position:fixed;top:0;left:0;width:100%;height:100%;touch-action:none;display:block}
+.bar{position:fixed;left:var(--side,0px);right:var(--side,0px);bottom:0;padding:44px 12px 10px 16px;display:flex;gap:12px;align-items:center;justify-content:space-between;background:linear-gradient(transparent,#0c0a09cc);pointer-events:none;transition:opacity .8s}
 .quiet .bar{opacity:0}
 .bar>*{pointer-events:auto}
 .bar>div{flex:1;min-width:0}
@@ -24,7 +30,7 @@ button,select,input{font:inherit;color:inherit}
 button{min-height:44px;padding:0 14px;background:#241a14e0;border:1px solid #6b4c34;border-radius:4px;cursor:pointer;white-space:nowrap}
 button[aria-pressed=true]{background:#d98a3c;color:#1b110a;border-color:#d98a3c}
 :focus-visible{outline:2px solid #ffd28a;outline-offset:2px}
-#panel{position:fixed;right:12px;bottom:calc(var(--bar,60px) + 8px);width:min(360px,calc(100vw - 24px));max-height:calc(100dvh - var(--bar,60px) - 24px);overflow:auto;padding:14px 16px 16px;background:#1a120df2;border:1px solid #6b4c34;border-radius:6px}
+#panel{position:fixed;right:calc(var(--side,0px) + 12px);bottom:calc(var(--bar,60px) + 8px);width:min(360px,calc(100vw - 24px));max-height:calc(100dvh - var(--bar,60px) - 24px);overflow:auto;padding:14px 16px 16px;background:#1a120df2;border:1px solid #6b4c34;border-radius:6px}
 #panel[hidden]{display:none}
 fieldset{border:0;padding:0;margin:0 0 14px}
 legend,.lab{padding:0;margin-bottom:6px;color:#d9b88c}
