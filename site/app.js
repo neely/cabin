@@ -3,7 +3,7 @@ const LAT=68.35,LON=18.83,$=i=>document.getElementById(i),D=Math.PI/180;
 const lerp=(a,b,t)=>a+(b-a)*t,clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),ss=(a,b,x)=>{x=clamp((x-a)/(b-a));return x*x*(3-2*x)};
 
 /* ---- settings, kept in this browser only ---- */
-const S={time:'true',wx:'live',au:'live',view:'auto',st:0,vroom:.6,vradio:.85,fire:'auto',hour:12,mon:new Date().getMonth(),lite:false};
+const S={time:'true',wx:'live',au:'live',view:'auto',wood:'birch',st:0,vroom:.6,vradio:.85,fire:'auto',hour:12,mon:new Date().getMonth(),lite:false};
 try{Object.assign(S,JSON.parse(localStorage.cabin||'{}'))}catch{}
 const save=()=>{try{localStorage.cabin=JSON.stringify(S)}catch{}};
 
@@ -78,7 +78,7 @@ function target(){const t=sceneTime(),{sun,moon}=sky(t),w=weather(),[summer,autu
   const gloom=sun.alt<0||l<.34?1:0, // the lamp follows the dark, the stove follows the cold
     cold=(S.time!=='pick'&&w.temp!=null?w.temp<8:summer<.5||autumn>.5)?1:0,
     set=(v)=>S.fire==='on'?1:S.fire==='off'?0:v;
-  return{sun:place(sun),moon:place(moon),n:{summer,autumn,moonP:moon.phase,cloud:cl,cL:w.low||0,cM:w.mid||0,cH:w.high||0,snow:w.snow||0,rain:w.rain||0,fog:w.fog||0,wind:w.wind||0,aur:k*dark*1.1,star:dark,
+  return{sun:place(sun),moon:place(moon),n:{summer,autumn,pine:S.wood==='pine'?1:0,moonP:moon.phase,cloud:cl,cL:w.low||0,cM:w.mid||0,cH:w.high||0,snow:w.snow||0,rain:w.rain||0,fog:w.fog||0,wind:w.wind||0,aur:k*dark*1.1,star:dark,
     sunG:ss(-9,-1,sun.alt)*(1-.85*cl),moonG:ss(-2,2,moon.alt)*lerp(.35,1,dark),lamp:lampSet??set(gloom),stove:stoveSet??set(cold),radio:tuned?1:0},
     v:{zen:z,hor:h,amb,room,sunC:sun.alt<6?[1,.52,.26]:[1,.85,.62]},alt:sun.alt,w,t}}
 function ease(g,k){if(!cur){cur=g;return}
@@ -104,8 +104,13 @@ function desk(){if(!ac){ac=new(window.AudioContext||window.webkitAudioContext)()
     const mk=(buf,type,f,Q)=>{const s=ac.createBufferSource(),F=ac.createBiquadFilter(),G=ac.createGain();s.buffer=buf;s.loop=true;F.type=type;F.frequency.value=f;F.Q.value=Q;G.gain.value=0;s.connect(F).connect(G).connect(bus);s.start();return[F,G]};
     [windF,windG]=mk(b,'bandpass',320,1.1);[gustF,gustG]=mk(wh,'bandpass',620,7);[,fireG]=mk(b,'lowpass',260,.5);[,emberG]=mk(wh,'bandpass',1100,.5);[,rainG]=mk(wh,'highpass',1500,.4);[,hissG]=mk(wh,'bandpass',2400,.6);hissG.disconnect();hissG.connect(ac.destination); // tuning hiss belongs to the radio
     const pop=()=>{if(sound&&cur&&cur.n.stove>.3){const s=ac.createBufferSource(),n=ac.sampleRate*.03|0,c=ac.createBuffer(1,n,ac.sampleRate),y=c.getChannelData(0);for(let i=0;i<n;i++)y[i]=(Math.random()*2-1)*Math.exp(-i/(n*.12));
-        const F=ac.createBiquadFilter(),G=ac.createGain();F.type='bandpass';F.frequency.value=900+Math.random()*3500;G.gain.value=.12+Math.random()**3*.75;s.buffer=c;s.connect(F).connect(G).connect(bus);s.start()}
-      setTimeout(pop,40+Math.random()**2*700)};pop()}
+        const F=ac.createBiquadFilter(),G=ac.createGain();F.type='bandpass';F.frequency.value=900+Math.random()*3500;const pine=S.wood==='pine';if(pine&&Math.random()<.10)snap();G.gain.value=pine?.16+Math.random()**2*.95:.10+Math.random()**3*.55; // resin pops harder than birch
+        s.buffer=c;s.connect(F).connect(G).connect(bus);s.start()}
+      setTimeout(pop,S.wood==='pine'?25+Math.random()**2*430:90+Math.random()**2*1100)};
+    // a pocket of resin going off: a hard crack and a short spray of sparks
+    const snap=()=>{for(let k=0;k<7;k++){const s=ac.createBufferSource(),n=ac.sampleRate*(k?.012:.05)|0,c=ac.createBuffer(1,n,ac.sampleRate),y=c.getChannelData(0);for(let i=0;i<n;i++)y[i]=(Math.random()*2-1)*Math.exp(-i/(n*.16));
+        const F=ac.createBiquadFilter(),G=ac.createGain();F.type='bandpass';F.frequency.value=k?3000+Math.random()*3500:1300;F.Q.value=.6;G.gain.value=k?.35*Math.random():1.1;s.buffer=c;s.connect(F).connect(G).connect(bus);s.start(ac.currentTime+(k?.03+Math.random()*.25:0))}};
+    pop()}
   ac.resume()}
 function audio(on){sound=on;$('snd').setAttribute('aria-pressed',on);$('vroom').hidden=!on;if(on)desk();else if(ac)for(const G of[windG,gustG,fireG,emberG,rainG])G.gain.setTargetAtTime(0,ac.currentTime,.2)}
 
@@ -193,7 +198,7 @@ function paint(){for(const r of document.querySelectorAll('[data-k]'))for(const 
   const h=S.hour%24;$('hl').textContent=`Hour: ${String(h|0).padStart(2,0)}:${String(Math.floor(h%1*60)).padStart(2,0)}`;
   $('ml').textContent='Month: '+new Date(2026,S.mon,15).toLocaleString(undefined,{month:'long'})}
 const change=()=>{save();paint();g=target();status(g)};
-for(const r of document.querySelectorAll('[data-k]'))r.onclick=e=>{const v=e.target.dataset.v;if(!v)return;S[r.dataset.k]=v;if(r.dataset.k==='fire')lampSet=stoveSet=null;change()};
+for(const r of document.querySelectorAll('[data-k]'))r.onclick=e=>{const v=e.target.dataset.v;if(!v)return;S[r.dataset.k]=v;if(r.dataset.k==='fire')lampSet=stoveSet=null;change();if(r.dataset.k==='wood')tellWood()};
 $('hour').oninput=e=>{S.hour=+e.target.value;change()};$('mon').oninput=e=>{S.mon=+e.target.value;change()};
 $('lite').onclick=()=>{S.lite=!S.lite;change()};$('snd').onclick=()=>audio(!sound);
 $('flip').onclick=()=>{S.time=S.time==='true'?'match':'true';change()};
@@ -205,12 +210,24 @@ $('open').onclick=()=>panel($('panel').hidden);
 let idle;const wake=()=>{document.body.classList.remove('quiet');clearTimeout(idle);idle=setTimeout(()=>{if($('panel').hidden&&!document.activeElement?.matches(':focus-visible'))document.body.classList.add('quiet')},7000)};
 for(const e of['pointermove','pointerdown','keydown'])addEventListener(e,wake);wake();
 addEventListener('keydown',e=>{if(e.key==='Escape')panel(false)});
-const hot=(x,y)=>{x=pan[0]+(x-view.off)/view.s;y=pan[1]+y/view.s;const i=(a,b,c,d)=>x>a&&x<c&&y>b&&y<d;return i(1262,325,1335,560)?'lamp':i(95,440,350,755)?'stove':i(1105,435,1258,558)?'radio':''};
+const hot=(x,y)=>{x=pan[0]+(x-view.off)/view.s;y=pan[1]+y/view.s;const i=(a,b,c,d)=>x>a&&x<c&&y>b&&y<d;return i(338,560,452,752)?'wood':i(1163,96,1258,302)?'map':i(1345,150,1466,290)||i(1412,0,1466,100)?'books':i(1262,325,1335,560)?'lamp':i(95,440,350,755)?'stove':i(1105,435,1258,558)?'radio':''};
 let dn=null;
 cv.onpointerdown=e=>{dn={x:e.clientX,y:e.clientY,p:[...pan],m:0};cv.setPointerCapture(e.pointerId)};
 cv.onpointermove=e=>{if(!view)return;if(dn){const dx=e.clientX-dn.x,dy=e.clientY-dn.y;dn.m=Math.max(dn.m,Math.hypot(dx,dy));if(dn.m>6)moved=true,pan=[dn.p[0]-dx/view.s,dn.p[1]-dy/view.s]}else cv.style.cursor=hot(e.clientX,e.clientY)?'pointer':'default'};
-cv.onpointerup=e=>{if(dn&&dn.m<=6&&view){const h=hot(e.clientX,e.clientY);if(h==='lamp')lampSet=g.n.lamp>.5?0:1;else if(h==='stove')stoveSet=g.n.stove>.5?0:1;else if(h==='radio')tuned?radioOff():tune(S.st);else panel(false);g=target()}dn=null};
+cv.onpointerup=e=>{if(dn&&dn.m<=6&&view){const h=hot(e.clientX,e.clientY);if(h==='lamp')lampSet=g.n.lamp>.5?0:1;else if(h==='stove')stoveSet=g.n.stove>.5?0:1;else if(h==='wood'){S.wood=S.wood==='pine'?'birch':'pine';change();tellWood()}else if(h==='map')showMap();else if(h==='books')showShelf();else if(h==='radio')tuned?radioOff():tune(S.st);else panel(false);g=target()}dn=null};
 cv.onpointercancel=()=>dn=null;
+/* ---- things to look at up close ---- */
+let noteT;const note=t=>{$('note').textContent=t;$('note').classList.add('on');clearTimeout(noteT);noteT=setTimeout(()=>$('note').classList.remove('on'),4500)};
+const tellWood=()=>note(S.wood==='pine'?'Pine. Full of resin, so it burns bright and spits.':'Birch. A steady flame and a soft crackle.');
+const open=h=>{panel(false);$('lookin').innerHTML=h;const d=$('look');if(!d.open)d.showModal();d.scrollTop=0};
+$('shut').onclick=()=>$('look').close();$('look').onclick=e=>{if(e.target===$('look'))$('look').close()};
+const showMap=()=>open(`<h2 id="lookt">You are here</h2><p class="by">Abisko, 68° 21′ N, 18° 49′ E</p><img src="art/map.svg" width="900" height="717" alt="Map of the far north of Sweden and Norway. Abisko is marked on the south shore of the lake Torneträsk, on the railway between Kiruna and Narvik.">
+<p>The cabin is made up, but this is the spot it takes its sky and weather from: about 200 km north of the Arctic Circle, on the south shore of Torneträsk. The striped line is the railway from Kiruna to Narvik.</p><p>Charleston, where this was made, is about 7,000 km away.</p><p><a href="https://www.openstreetmap.org/?mlat=68.35&mlon=18.83#map=9/68.35/18.83" target="_blank" rel="noopener">See it on OpenStreetMap</a></p>`);
+const B=window.CABIN_BOOKS;
+const showShelf=()=>{open(`<h2 id="lookt">On the shelf</h2><p class="by">A page or so from each, in Swedish.</p><div class="shelf">${B.map((b,i)=>`<button data-b="${i}" style="background:${b.c}"><b>${b.t}</b>${b.by}, ${b.y}</button>`).join('')}</div>`);
+  for(const e of document.querySelectorAll('[data-b]'))e.onclick=()=>showBook(+e.dataset.b)};
+const showBook=i=>{const b=B[i];open(`<h2 id="lookt">${b.t}</h2><p class="by">${b.by}, ${b.y}</p><p>${b.note}</p><div class="pages${b.en?' one':''}" ${b.en?'':'lang="sv"'}>${b.en||!b.h?'':`<p><b>${b.h}</b></p>`}${b.p.map(x=>`<p>${x}</p>`).join('')}</div><p><a href="${b.src}" target="_blank" rel="noopener">${b.srct||'Read on at Project Runeberg'}</a>${b.cut?' (a few lines are left out here)':''}</p><p><button id="back">Back to the shelf</button></p>`);$('back').onclick=showShelf;$('back').style.color='#f1e3cc'};
+$('tomap').onclick=showMap;$('tobooks').onclick=showShelf;
 paint();face();
 if(!gl)$('fail').style.display='grid';
 else{cv.addEventListener('webglcontextlost',e=>{e.preventDefault();ready=false});cv.addEventListener('webglcontextrestored',()=>{U={};q*=.7;boot()});

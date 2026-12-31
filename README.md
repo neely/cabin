@@ -19,6 +19,9 @@ The window is set near Abisko, Sweden, and faces south.
 - **Northern lights.** They show up when it's dark, get brighter with NOAA's Kp index, and can be hidden by clouds.
 - **Seasons.** Snow and ice in winter, open water and green birches in summer, gold birches in September.
 - **Stove and lamp.** The stove burns when it's below 8 °C and the lamp comes on when it's dark. Both flicker. Tap either one to change it.
+- **Firewood.** Tap the woodbox to switch between birch and pine. Birch burns steady with a soft crackle. Pine is full of resin, so it burns brighter, jumps more, and pops.
+- **Map.** Tap the map of Sweden to see where you are.
+- **Books.** Tap the shelf. There's a 1923 encyclopedia entry on Abisko, a chapter of *Nils Holgersson*, and New Year aboard the *Vega*, frozen in near the Bering Strait. They're in Swedish. It is a Swedish cabin.
 - **Radio.** Tap it for live [Sveriges Radio](https://om.sverigesradio.se/lankar-till-ljudstrommar-for-alla-kanaler): SR Sápmi, P4 Norrbotten, P2 and P4 Plus.
 - **Sound.** Wind that follows the real wind speed, rain, and a crackling fire. These are off until you press Sound. They have their own volume, and so does the radio.
 - **Your time or theirs.** Tap the clock to switch. Abisko is six hours ahead of me for most of the year, so in winter my afternoon is their night.
@@ -49,8 +52,7 @@ If something looks wrong or you have an idea, [open an issue](https://github.com
 Still to come:
 
 - [ ] A dog, asleep on the rug at night and sitting up by day
-- [ ] [Lovikka mittens](https://en.wikipedia.org/wiki/Lovikkavante) by the stove, in place of the generic ones
-- [ ] A map on the wall you can click to see where the cabin is
+- [ ] [Lovikka mittens](https://en.wikipedia.org/wiki/Lovikkavante) by the stove, in place of the generic ones, with a note about where they come from
 
 ## Running it
 
@@ -66,6 +68,7 @@ The original pictures are in `source/`, and the scripts in `tools/` cut them int
 
 ```
 pip install opencv-python numpy
+python3 tools/map.py <folder of Natural Earth files>   # only to redraw the maps
 python3 tools/room.py source site/art
 python3 tools/view.py source site/art
 ```
@@ -80,8 +83,8 @@ To move the cabin somewhere else, change the coordinates, time zone, season date
 
 ## Credits and license
 
-Weather data is from MET Norway (CC BY 4.0) and Open-Meteo, the Kp index is from NOAA, and the radio belongs to Sveriges Radio. The pictures were made with an image generator and the code was written with Claude.
+Weather data is from MET Norway (CC BY 4.0) and Open-Meteo, the Kp index is from NOAA, and the radio belongs to Sveriges Radio. The maps are drawn from [Natural Earth](https://www.naturalearthdata.com), and the book passages come from [Project Runeberg](https://runeberg.org). The pictures were made with an image generator and the code was written with Claude.
 
-Thanks to [Magnus Palmblad](https://github.com/magnuspalmblad) for pointing out which mittens belong on a wall in the north of Sweden.
+Thanks to [Magnus Palmblad](https://github.com/magnuspalmblad) for the firewood, the books, and pointing out which mittens belong on a wall in the north of Sweden.
 
 The code and pictures in this repo are under the [MIT license](LICENSE).

@@ -13,6 +13,8 @@ Things that look wrong but are intended:
 - Radio audio does not go through Web Audio. A stream without CORS headers would play silent.
 - Season dates in `season()` are a chosen look, not measured ice or snow dates.
 - MET Norway asks websites to identify themselves by the Origin header, which browsers send, and to credit the data. Keep the credit line in Settings.
+- `source/wallmap.png` and `site/art/map.svg` come from `tools/map.py`.
+- Book passages in `site/books.js` were checked by eye against the page scans, because the site's OCR has errors. Check any new one the same way, and check the author and translator have been dead 70 years. Johan Turi's book is a link only, because the death date of one translator is not known.
 - Open-Meteo has a daily limit per network, so a shared connection can run out.
 
 Not checked yet: whether Sveriges Radio's now-playing API allows requests from another site. If not, the station name shows without the song.

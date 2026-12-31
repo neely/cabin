@@ -3,6 +3,7 @@ precision highp float;
 uniform sampler2D tP,tM,tL,tS,tF,tW,tWM,tU,tUM;
 uniform vec4 V;            // image x0,y0, image px per canvas px, canvas height
 uniform float T,cloud,snow,rain,fog,wind,aur,star,lamp,stove,radio,moonP,seedT;
+uniform float pine; // firewood: 0 birch, 1 pine
 uniform float summer,autumn,cL,cM,cH; // cL cM cH: low, middle and high cloud, 0 to 1
  uniform vec2 par;
 uniform vec3 zen,hor,amb,room,sunC; uniform vec2 sun,moon;
@@ -76,11 +77,14 @@ void main(){
   vec2 p=V.xy+vec2(gl_FragCoord.x,V.w-gl_FragCoord.y)*V.z,sz=vec2(1466.,1073.),uv=p/sz;
   vec3 base=L(texture(tP,uv).rgb),mk=texture(tM,uv).rgb;
   // firelight breathes, jumps and wanders over the walls; the lamp only wavers
-  float fl=.70+.42*ns(vec2(T*3.4,1.))+.22*(ns(vec2(T*9.,4.))-.5),ff=.89+.15*ns(vec2(T*2.6,9.))+.07*(ns(vec2(T*8.,2.))-.5);
-  float dance=1.+.42*(ns(p*.011+vec2(T*1.5,T*2.1))-.5);
+  float fl=mix(.76+.30*ns(vec2(T*2.7,1.))+.14*(ns(vec2(T*7.,4.))-.5),.70+.50*ns(vec2(T*4.4,1.))+.36*(ns(vec2(T*10.,4.))-.5),pine),ff=.89+.15*ns(vec2(T*2.6,9.))+.07*(ns(vec2(T*8.,2.))-.5);
+  float dance=1.+mix(.32,.58,pine)*(ns(p*.011+vec2(T*1.5,T*2.1))-.5);
   vec3 lm=texture(tL,uv).rgb;lm*=lm*6.;vec3 sm=texture(tS,uv).rgb;sm*=sm*6.*dance;
   float win=1.-.35*smoothstep(150.,900.,length((p-vec2(752.,330.))*vec2(.8,1.)));
   vec3 warm=lm*lamp*ff+sm*stove*fl;
+  // the woodbox: birch is pale, pine is orange
+  float logs=smoothstep(336.,344.,p.x)*smoothstep(434.,426.,p.x)*smoothstep(562.,570.,p.y)*smoothstep(642.,632.,p.y)*smoothstep(.02,.10,base.r);
+  base=mix(base,dot(base,vec3(.45,.45,.1))*vec3(1.70,1.36,1.04),logs*.8*(1.-pine));
   vec3 c=base*(room*win+vec3(.010,.011,.016)+warm);
   if(mk.r>.004){
     // The view moves against the room as you look around, so work in its own space.
@@ -123,10 +127,14 @@ void main(){
   vec3 h=mat3(2.317098640,0.222979382,-0.000841722,-0.015656072,1.783835056,0.000011588,-636.043576750,-986.014827262,1.227995857)*vec3(p,1.);vec2 f=h.xy/h.z/vec2(96.,264.);
   if(f.x>0.&&f.x<1.&&f.y>0.&&f.y<1.&&stove>.003){
     float up=smoothstep(.82,.2,f.y);
-    vec2 w=vec2(ns(vec2(f.x*5.,f.y*4.+T*2.3))-.5,ns(vec2(f.x*4.+9.,f.y*3.+T*1.9))-.5)*vec2(.22,.20)*(.15+up);
+    float sp=mix(1.,1.35,pine);
+    vec2 w=vec2(ns(vec2(f.x*5.,f.y*4.+T*2.3))-.5,ns(vec2(f.x*4.+9.,f.y*3.+T*1.9))-.5)*vec2(.22,.20)*(.15+up)*sp;w.y+=pine*.05*up;
     vec3 e=L(texture(tF,clamp(f+w,.02,.98)).rgb);
     float ed=smoothstep(0.,.05,f.x)*smoothstep(1.,.95,f.x)*smoothstep(0.,.02,f.y)*smoothstep(1.,.98,f.y);
-    c+=e*1.35*fl*stove*ed;}
+    e*=mix(vec3(1.),vec3(1.16,1.08,1.0),pine);
+    float sk=0.;for(int i=0;i<5;i++){float k=float(i),t=T*(.55+.17*k)+k*.37,n=floor(t),a=fract(t),r=h1(vec2(n,k+3.));if(r>.55*pine+.03)continue;
+      vec2 s=vec2(.2+.6*h1(vec2(n,k+11.))+.12*sin(a*9.+k),.78-a*.75);sk+=smoothstep(.030,.006,length((f-s)*vec2(1.,2.75)))*(1.-a);}
+    c+=(e*1.35*fl+vec3(1.,.62,.22)*sk*1.6)*stove*ed;}
   // lamp flame and halo
   vec2 q=p-vec2(1300.,441.);q.x+=sin(T*2.3)*.5*smoothstep(4.,-14.,q.y);
   float fr=length(q*vec2(1.,q.y<0.?.42:1.));
