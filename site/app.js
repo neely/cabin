@@ -97,17 +97,17 @@ function status(g){const w=g.w,b=[];
   $('status').textContent=b.join(' · ')}
 
 /* ---- sound: wind, a crackling stove and tuning hiss, all made on the fly ---- */
-let ac,windG,windF,fireG,hissG;
-function desk(){if(!ac){ac=new(window.AudioContext||window.webkitAudioContext)();
+let ac,bus,windG,windF,gustG,gustF,fireG,emberG,rainG,hissG;
+function desk(){if(!ac){ac=new(window.AudioContext||window.webkitAudioContext)();bus=ac.createGain();bus.connect(ac.destination);
     const n=ac.sampleRate*4,b=ac.createBuffer(1,n,ac.sampleRate),x=b.getChannelData(0),wh=ac.createBuffer(1,n,ac.sampleRate),y=wh.getChannelData(0);
     let q=0;for(let i=0;i<n;i++){const r=Math.random()*2-1;y[i]=r;q=q*.98+r*.02;x[i]=q*6}
-    const mk=(buf,type,f,Q)=>{const s=ac.createBufferSource(),F=ac.createBiquadFilter(),G=ac.createGain();s.buffer=buf;s.loop=true;F.type=type;F.frequency.value=f;F.Q.value=Q;G.gain.value=0;s.connect(F).connect(G).connect(ac.destination);s.start();return[F,G]};
-    [windF,windG]=mk(b,'bandpass',320,1.4);[,fireG]=mk(b,'lowpass',180,.5);[,hissG]=mk(wh,'bandpass',2400,.6);
+    const mk=(buf,type,f,Q)=>{const s=ac.createBufferSource(),F=ac.createBiquadFilter(),G=ac.createGain();s.buffer=buf;s.loop=true;F.type=type;F.frequency.value=f;F.Q.value=Q;G.gain.value=0;s.connect(F).connect(G).connect(bus);s.start();return[F,G]};
+    [windF,windG]=mk(b,'bandpass',320,1.1);[gustF,gustG]=mk(wh,'bandpass',620,7);[,fireG]=mk(b,'lowpass',260,.5);[,emberG]=mk(wh,'bandpass',1100,.5);[,rainG]=mk(wh,'highpass',1500,.4);[,hissG]=mk(wh,'bandpass',2400,.6);
     const pop=()=>{if(sound&&cur&&cur.n.stove>.3){const s=ac.createBufferSource(),n=ac.sampleRate*.03|0,c=ac.createBuffer(1,n,ac.sampleRate),y=c.getChannelData(0);for(let i=0;i<n;i++)y[i]=(Math.random()*2-1)*Math.exp(-i/(n*.12));
-        const F=ac.createBiquadFilter(),G=ac.createGain();F.type='bandpass';F.frequency.value=900+Math.random()*3500;G.gain.value=.05+Math.random()**3*.4;s.buffer=c;s.connect(F).connect(G).connect(ac.destination);s.start()}
+        const F=ac.createBiquadFilter(),G=ac.createGain();F.type='bandpass';F.frequency.value=900+Math.random()*3500;G.gain.value=.12+Math.random()**3*.75;s.buffer=c;s.connect(F).connect(G).connect(bus);s.start()}
       setTimeout(pop,40+Math.random()**2*700)};pop()}
   ac.resume()}
-function audio(on){sound=on;$('snd').setAttribute('aria-pressed',on);if(on)desk();else if(ac)for(const G of[windG,fireG])G.gain.setTargetAtTime(0,ac.currentTime,.2)}
+function audio(on){sound=on;$('snd').setAttribute('aria-pressed',on);if(on)desk();else if(ac)for(const G of[windG,gustG,fireG,emberG,rainG])G.gain.setTargetAtTime(0,ac.currentTime,.2)}
 
 /* ---- radio: Sveriges Radio's published direct streams ---- */
 const ST=[{n:'SR Sápmi',id:224,s:'sameradion'},{n:'P4 Norrbotten',id:209,s:'p4nbtn'},{n:'P2',id:163,s:'p2'},{n:'P4 Plus',id:4951,s:'p4plus'}];
@@ -130,7 +130,11 @@ function face(){$('tuner').hidden=!tuned||!$('panel').hidden;const s=ST[S.st];
 [...ST.map(s=>s.n),'Off'].forEach((n,i)=>{const b=document.createElement('button');b.textContent=n;b.onclick=()=>i<ST.length?tune(i):radioOff();$('stations').append(b)});
 $('next').onclick=()=>tune(S.st+1);
 function mix(T){if(!sound||!ac)return;const g=.5+.5*Math.sin(T*.31)*Math.sin(T*.13+1);
-  windG.gain.setTargetAtTime(clamp(cur.n.wind/14)*.5*(.35+g)+.02,ac.currentTime,.6);windF.frequency.setTargetAtTime(240+g*260+cur.n.wind*12,ac.currentTime,.8);fireG.gain.setTargetAtTime(cur.n.stove*.22,ac.currentTime,.5)}
+  const w=clamp(cur.n.wind/14),now=ac.currentTime,to=(p,v,t)=>p.setTargetAtTime(v,now,t);
+  to(windG.gain,(.10+.9*w)*(.4+g)*.9,.6);to(windF.frequency,240+g*260+cur.n.wind*12,.8);   // a draught even on a still day
+  to(gustG.gain,w*w*g*.22,.7);to(gustF.frequency,480+g*420+cur.n.wind*10,.9);                // a whistle once it blows
+  to(rainG.gain,cur.n.rain*.05,.8);
+  to(fireG.gain,cur.n.stove*(.12+.05*g),.4);to(emberG.gain,cur.n.stove*(.008+.006*Math.random()),.12)}
 
 /* ---- drawing ---- */
 const cv=$('c'),gl=cv.getContext('webgl2',{antialias:false,alpha:false,powerPreference:'low-power',preserveDrawingBuffer:false});
@@ -155,8 +159,8 @@ async function boot(){
     if(i<6){gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR)}else gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
     gl.uniform1i(U[u],i)}));
   ready=true}
-// Wide screens get borders at the sides instead of a tighter crop. Tall screens fill, and drag to look around.
-const WIDEST=1.72;
+// Wide screens show the whole picture with borders at the sides. Tall screens fill, and drag to look around.
+const WIDEST=W/H;
 function fit(){const ch=innerHeight,cw=Math.min(innerWidth,ch*WIDEST),s=Math.max(cw/W,ch/H),vw=cw/s,vh=ch/s,off=(innerWidth-cw)/2;
   if(!view||view.cw!==cw||view.off!==off){cv.style.left=off+'px';cv.style.width=cw+'px';document.documentElement.style.setProperty('--side',off+'px')}
   if(!pan||!moved)pan=[752-vw/2,0];
@@ -206,5 +210,5 @@ paint();face();
 if(!gl)$('fail').style.display='grid';
 else{cv.addEventListener('webglcontextlost',e=>{e.preventDefault();ready=false});cv.addEventListener('webglcontextrestored',()=>{U={};q*=.7;boot()});
   boot().then(()=>requestAnimationFrame(loop)).catch(e=>{console.error(e);$('fail').style.display='grid'})}
-window.cabin={presets:P,look:()=>target().n,S,change,shot(T){g=target();cur=null;ease(g,1);status(g);draw(T)},stop(){ready=false},get ready(){return ready},sky,sceneTime};
+window.cabin={audio,get sound(){return{ac,bus}},presets:P,look:()=>target().n,S,change,shot(T){g=target();cur=null;ease(g,1);status(g);draw(T)},stop(){ready=false},get ready(){return ready},sky,sceneTime};
 }

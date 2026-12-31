@@ -21,7 +21,8 @@ canvas{position:fixed;top:0;left:0;width:100%;height:100%;touch-action:none;disp
 .quiet .bar{opacity:0}
 .bar>*{pointer-events:auto}
 .bar>div{flex:1;min-width:0}
-#open{flex:none}
+.bar>#acts{flex:none;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px}
+@media(max-width:480px){.bar{flex-direction:column;align-items:stretch}.bar>div{flex:none}.bar>#acts{justify-content:flex-start}}
 .bar{align-items:flex-end}
 #line{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;text-shadow:0 1px 3px #000}
 #tuner{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;margin-bottom:8px;text-shadow:0 1px 3px #000}
@@ -42,7 +43,7 @@ input[type=range]{width:100%;min-height:44px;accent-color:#d98a3c;margin:0}
 </head>
 <body>
 <canvas id="c" role="img" aria-label="A timber cabin room with a stove, desk and lamp, and a window onto a frozen lake and a low mountain"></canvas>
-<div class="bar"><div><div id="tuner" hidden><span id="station"></span><button id="next" aria-label="Next station">Next</button></div><div id="line"><button id="flip"></button><span id="status"></span></div></div><button id="open" aria-expanded="false" aria-controls="panel">Settings</button></div>
+<div class="bar"><div><div id="tuner" hidden><span id="station"></span><button id="next" aria-label="Next station">Next</button></div><div id="line"><button id="flip"></button><span id="status"></span></div></div><div id="acts"><button id="snd" aria-pressed="false" title="Wind, rain and the fire">Sound</button><button id="open" aria-expanded="false" aria-controls="panel">Settings</button></div></div>
 <div id="panel" hidden>
   <fieldset><legend>Time</legend><div class="row" data-k="time"><button data-v="true">Abisko time</button><button data-v="match">My time</button><button data-v="pick">Choose</button></div>
   <div id="picks" hidden><label for="hour" class="lab" id="hl">Hour</label><input id="hour" type="range" min="0" max="24" step="0.1"><label for="mon" class="lab" id="ml">Month</label><input id="mon" type="range" min="0" max="11" step="1"></div></fieldset>
@@ -51,7 +52,7 @@ input[type=range]{width:100%;min-height:44px;accent-color:#d98a3c;margin:0}
   <fieldset><legend>Season</legend><div class="row" data-k="view"><button data-v="auto">By the date</button><button data-v="winter">Winter</button><button data-v="summer">Summer</button><button data-v="autumn">Autumn</button></div></fieldset>
   <fieldset><legend>Lamp and stove</legend><div class="row" data-k="fire"><button data-v="auto">Automatic</button><button data-v="on">Lit</button><button data-v="off">Out</button></div></fieldset>
   <fieldset><legend>Radio (Sveriges Radio, live)</legend><div class="row" id="stations"></div></fieldset>
-  <fieldset style="margin:0"><legend>Room</legend><div class="row"><button id="snd" aria-pressed="false">Wind and fire sounds</button><button id="lite" aria-pressed="false">Lite mode</button><button id="full">Full screen</button></div></fieldset>
+  <fieldset style="margin:0"><legend>Room</legend><div class="row"><button id="lite" aria-pressed="false">Lite mode</button><button id="full">Full screen</button></div></fieldset>
   <p id="credit">Weather: MET Norway or Open-Meteo. Northern lights: NOAA. Radio: Sveriges Radio.</p>
 </div>
 <div id="fail"><p>This browser can't run WebGL2, so the cabin can't be drawn here. Try another browser or device.</p></div>

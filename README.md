@@ -20,7 +20,7 @@ The seasons change with the date, but I guessed at when the ice goes out and the
 
 ## Using it
 
-Tap the radio, the lamp, or the stove. The stove burns when it's below 8 °C and the lamp comes on when it's dark, unless you change them. Tap the clock to switch between Abisko time and yours. On a phone, drag to look around. Settings lets you pick the hour, month and weather, and has a lite mode for slow screens.
+Tap the radio, the lamp, or the stove. The stove burns when it's below 8 °C and the lamp comes on when it's dark, unless you change them. Tap the clock to switch between Abisko time and yours. On a phone, drag to look around. The Sound button turns on the wind, rain and fire, which are off until you ask. Settings lets you pick the hour, month and weather, and has a lite mode for slow screens.
 
 ## Running it
 
