@@ -12,5 +12,7 @@ Things that look wrong but are intended:
 - Fog needs a fog weather code. Open-Meteo reported 340 m visibility under a clear sky on 2026-12-24.
 - Radio audio does not go through Web Audio. A stream without CORS headers would play silent.
 - Season dates in `season()` are a chosen look, not measured ice or snow dates.
+- MET Norway asks websites to identify themselves by the Origin header, which browsers send, and to credit the data. Keep the credit line in Settings.
+- Open-Meteo has a daily limit per network, so a shared office address can run out.
 
 Not checked yet: whether Sveriges Radio's now-playing API allows requests from another site. If not, the station name shows without the song.

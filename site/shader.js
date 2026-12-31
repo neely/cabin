@@ -3,7 +3,8 @@ precision highp float;
 uniform sampler2D tP,tM,tL,tS,tF,tW,tWM,tU,tUM;
 uniform vec4 V;            // image x0,y0, image px per canvas px, canvas height
 uniform float T,cloud,snow,rain,fog,wind,aur,star,lamp,stove,radio,moonP,seedT;
-uniform float summer,autumn; uniform vec2 par;
+uniform float summer,autumn,cL,cM,cH; // cL cM cH: low, middle and high cloud, 0 to 1
+ uniform vec2 par;
 uniform vec3 zen,hor,amb,room,sunC; uniform vec2 sun,moon;
 const float HZ=346.;                       // the far shore, in room pixels
 const vec2 VO=vec2(335.,63.); const float VS=.489; // where the outside view sits behind the window
@@ -24,24 +25,41 @@ vec3 aurora(vec2 p){
     float v=smoothstep(-26.,10.,d)*exp(-max(d,0.)/(38.+60.*ray));
     s+=mix(vec3(.10,.95,.42),vec3(.50,.20,.75),smoothstep(25.,130.,d))*v*ray*on*(1.-.22*k);
   }return s;}
+// Clouds sit on flat sheets overhead, so they shrink and crowd together toward the horizon.
+vec2 sheet(vec2 p,float h){float e=max((HZ-p.y)/271.,0.)+h;return vec2((p.x-752.)*.0042/e,1.05/e);}
+float cover(float f,float c,float soft){float e=mix(.74,.20,c);return smoothstep(e,e+soft,f)*smoothstep(0.,.06,c);}
+vec3 clouds(vec2 p,vec3 c){
+  float near=exp(-length((p-sun)*vec2(1.,1.4))/210.),day=smoothstep(.25,.9,amb.g);
+  vec3 glow=sunC*sunG*near,veil=vec3(.03,.22,.11)*aur;
+  if(cH>.01){vec2 q=sheet(p,.42)*vec2(.55,2.3)+vec2(T*.0016,0.);q.y+=q.x*.45;
+    float f=fbm(q+1.3*vec2(fbm(q*.7+3.),fbm(q*.6+8.)))+.10*(ns(q*vec2(2.,13.))-.5);
+    vec3 k=mix(hor*1.12+sunC*sunG*(.16+.5*near),amb*1.02,day)+veil*.3;
+    c=mix(c,k,cover(f,cH,.34)*.62);}
+  if(cM>.01){vec2 q=sheet(p,.30)*vec2(1.5,2.6)+vec2(T*.003,4.);
+    float f=.62*fbm(q)+.38*fbm(q*3.1+2.),g=.62*fbm(q+vec2(.05,.16))+.38*fbm((q+vec2(.05,.16))*3.1+2.);
+    vec3 k=mix(hor*.72+zen*.2,amb*.86,day)*(.92+1.5*clamp(f-g,-.14,.14))+glow*.28+veil*.3;
+    c=mix(c,k,cover(f,cM,.18)*.86);}
+  if(cL>.01){vec2 q=sheet(p,.24)*vec2(.95,1.5)+vec2(T*.0045*(1.+wind*.25),9.);
+    float w=.35*fbm(q*2.+5.),f=.74*fbm(q+w)+.26*fbm(q*3.7+1.),g=.74*fbm(q+vec2(.03,.17)+w)+.26*fbm((q+vec2(.02,.09))*3.7+1.);
+    vec3 grey=mix(vec3(dot(amb,vec3(.3,.5,.2))),amb,.6);
+    vec3 k=mix(hor*.34+zen*.34+amb*.06,grey*vec3(.70,.73,.78),day)*(1.+2.6*clamp(f-g,-.15,.2))*(1.1-.38*smoothstep(.45,.75,f))+glow*mix(.16,.05,day)+veil*.10;
+    c=mix(c,k,cover(f,cL,.12)*.97);}
+  return c;}
 vec3 sky(vec2 p){
   float u=clamp((HZ-p.y)/271.,0.,1.);
   vec3 c=mix(hor,zen,pow(u,.62));
   float sd=length((p-sun)*vec2(1.,1.5));
   c+=sunC*sunG*(exp(-sd/170.)*.55+exp(-sd/40.)*.5);
-  c+=sunC*sunG*smoothstep(13.,10.,length(p-sun))*3.*(1.-cloud);
+  c+=sunC*sunG*smoothstep(13.,10.,length(p-sun))*3.;
   if(star>.01){vec2 g=p/7.,i=floor(g);float r=h1(i);vec2 o=vec2(h1(i+3.1),h1(i+7.7))*.7+.15;
     c+=star*step(.93,r)*smoothstep(.17,.02,length(fract(g)-o))*(.35+.65*h1(i+1.3))*(.75+.25*sin(T*(1.+r*2.)+r*90.))*vec3(.8,.9,1.);}
-  c+=aurora(p+vec2(0.,34.))*aur*(1.-.85*cloud);
+  c+=aurora(p+vec2(0.,34.))*aur;
   vec2 m=p-moon;float md=length(m);
   if(moonG>.001){float R=17.;vec3 n=vec3(m/R,sqrt(max(0.,1.-dot(m,m)/(R*R))));
     float a=moonP*6.28318;float lit=smoothstep(-.06,.10,dot(n,vec3(sin(a),0.,-cos(a))));
     float mar=.72+.28*smoothstep(.35,.65,fbm(m*.13+4.));
-    c+=moonG*(vec3(1.,.95,.84)*smoothstep(R+.6,R-.8,md)*lit*mar*(1.-.8*cloud)*.95+vec3(.35,.45,.62)*exp(-md/34.)*.22);}
-  float q=fbm(vec2(p.x*.0065+T*.0035*(1.+wind*.3),p.y*.017));
-  float k=smoothstep(1.02-cloud,1.30-cloud,q+.28);
-  vec3 cc=mix(vec3(dot(mix(hor,zen,.4),vec3(.3,.5,.2))),mix(hor,zen,.35),.35)*(.78+.5*q);
-  return mix(c,cc,k*min(1.,cloud*1.5));}
+    c+=moonG*(vec3(1.,.95,.84)*smoothstep(R+.6,R-.8,md)*lit*mar*.95+vec3(.35,.45,.62)*exp(-md/34.)*.22);}
+  return clouds(p,c);}
 float flakes(vec2 p,float dep){
   float s=0.;
   for(int i=0;i<9;i++){float k=float(i)*.67,d=.25+k*.15;if(d+.02<dep)continue;
@@ -57,8 +75,10 @@ float drops(vec2 p,float dep){float s=0.;for(int i=0;i<4;i++){float k=float(i);i
 void main(){
   vec2 p=V.xy+vec2(gl_FragCoord.x,V.w-gl_FragCoord.y)*V.z,sz=vec2(1466.,1073.),uv=p/sz;
   vec3 base=L(texture(tP,uv).rgb),mk=texture(tM,uv).rgb;
-  float fl=.86+.14*ns(vec2(T*7.,1.))+.07*sin(T*3.1)*ns(vec2(T*2.,5.)),ff=.97+.05*ns(vec2(T*3.,9.));
-  vec3 lm=texture(tL,uv).rgb;lm*=lm*6.;vec3 sm=texture(tS,uv).rgb;sm*=sm*6.;
+  // firelight breathes, jumps and wanders over the walls; the lamp only wavers
+  float fl=.70+.42*ns(vec2(T*3.4,1.))+.22*(ns(vec2(T*9.,4.))-.5),ff=.89+.15*ns(vec2(T*2.6,9.))+.07*(ns(vec2(T*8.,2.))-.5);
+  float dance=1.+.42*(ns(p*.011+vec2(T*1.5,T*2.1))-.5);
+  vec3 lm=texture(tL,uv).rgb;lm*=lm*6.;vec3 sm=texture(tS,uv).rgb;sm*=sm*6.*dance;
   float win=1.-.35*smoothstep(150.,900.,length((p-vec2(752.,330.))*vec2(.8,1.)));
   vec3 warm=lm*lamp*ff+sm*stove*fl;
   vec3 c=base*(room*win+vec3(.010,.011,.016)+warm);

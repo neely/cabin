@@ -30,6 +30,7 @@ fieldset{border:0;padding:0;margin:0 0 14px}
 legend,.lab{padding:0;margin-bottom:6px;color:#d9b88c}
 .row{display:flex;flex-wrap:wrap;gap:6px}
 input[type=range]{width:100%;min-height:44px;accent-color:#d98a3c;margin:0}
+#credit{margin:14px 0 0;font-size:17px;color:#b99a74}
 #fail{position:fixed;inset:0;display:none;place-items:center;padding:24px;text-align:center;background:#0c0a09cc}
 </style>
 </head>
@@ -42,9 +43,10 @@ input[type=range]{width:100%;min-height:44px;accent-color:#d98a3c;margin:0}
   <fieldset><legend>Weather</legend><div class="row" data-k="wx"><button data-v="live">Live</button><button data-v="clear">Clear</button><button data-v="cloud">Cloudy</button><button data-v="snow">Snow</button><button data-v="storm">Blizzard</button><button data-v="fog">Fog</button><button data-v="rain">Rain</button></div></fieldset>
   <fieldset><legend>Northern lights</legend><div class="row" data-k="au"><button data-v="live">Live</button><button data-v="strong">Strong</button><button data-v="off">Off</button></div></fieldset>
   <fieldset><legend>Season</legend><div class="row" data-k="view"><button data-v="auto">By the date</button><button data-v="winter">Winter</button><button data-v="summer">Summer</button><button data-v="autumn">Autumn</button></div></fieldset>
-  <fieldset><legend>Lamp and stove</legend><div class="row" data-k="fire"><button data-v="auto">With the dark</button><button data-v="on">Lit</button><button data-v="off">Out</button></div></fieldset>
+  <fieldset><legend>Lamp and stove</legend><div class="row" data-k="fire"><button data-v="auto">Automatic</button><button data-v="on">Lit</button><button data-v="off">Out</button></div></fieldset>
   <fieldset><legend>Radio (Sveriges Radio, live)</legend><div class="row" id="stations"></div></fieldset>
   <fieldset style="margin:0"><legend>Room</legend><div class="row"><button id="snd" aria-pressed="false">Wind and fire sounds</button><button id="lite" aria-pressed="false">Lite mode</button><button id="full">Full screen</button></div></fieldset>
+  <p id="credit">Weather: MET Norway or Open-Meteo. Northern lights: NOAA. Radio: Sveriges Radio.</p>
 </div>
 <div id="fail"><p>This browser can't run WebGL2, so the cabin can't be drawn here. Try another browser or device.</p></div>
 

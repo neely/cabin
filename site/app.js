@@ -42,20 +42,29 @@ function pal(a){let i=0;while(i<K.length-2&&a>K[i+1][0])i++;const t=clamp((a-K[i
 
 /* ---- weather ---- */
 let live=null,kp=null;
+const sky3=(low,mid,high)=>({low,mid,high,cloud:1-(1-.95*low)*(1-.75*mid)*(1-.35*high)}); // cloud: how much light they stop
 const names={0:'clear',1:'mostly clear',2:'partly cloudy',3:'overcast',45:'fog',48:'freezing fog',51:'drizzle',53:'drizzle',55:'drizzle',56:'freezing drizzle',57:'freezing drizzle',61:'light rain',63:'rain',65:'heavy rain',66:'freezing rain',67:'freezing rain',71:'light snow',73:'snow',75:'heavy snow',77:'snow grains',80:'showers',81:'showers',82:'heavy showers',85:'snow showers',86:'heavy snow showers',95:'thunder',96:'thunder',99:'thunder'};
+async function met(){ // MET Norway: a Nordic service, and it reports the three cloud layers
+  const r=await fetch(`https://api.met.no/weatherapi/locationforecast/2.0/complete?lat=${LAT}&lon=${LON}&altitude=380`);if(!r.ok)throw 0;
+  const ts=(await r.json()).properties.timeseries,now=Date.now(),e=ts.filter(x=>Date.parse(x.time)<=now).pop()||ts[0],d=e.data.instant.details;
+  const code=((e.data.next_1_hours||e.data.next_6_hours)?.summary.symbol_code||'').split('_')[0],size=/heavy/.test(code)?.9:/light/.test(code)?.3:.6;
+  const wet=/snow|sleet/.test(code)?'snow':/rain/.test(code)?'rain':'',F=d.fog_area_fraction/100||0;
+  const say=wet?(size>.8?'heavy ':size<.4?'light ':'')+(/sleet/.test(code)?'sleet':wet)+(/showers/.test(code)?' showers':''):code==='fog'?'fog':{clearsky:'clear',fair:'mostly clear',partlycloudy:'partly cloudy',cloudy:'cloudy'}[code]||'weather';
+  return{name:say,temp:d.air_temperature,wind:d.wind_speed,snow:wet==='snow'?size*(/sleet/.test(code)?.5:1):0,rain:wet==='rain'?size:/sleet/.test(code)?size*.5:0,fog:code==='fog'?Math.max(.45,F):F>.5?F*.6:0,
+    ...sky3(d.cloud_area_fraction_low/100,d.cloud_area_fraction_medium/100,d.cloud_area_fraction_high/100)}}
+async function openMeteo(){
+  const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${LAT}&longitude=${LON}&current=temperature_2m,weather_code,cloud_cover_low,cloud_cover_mid,cloud_cover_high,wind_speed_10m,visibility&wind_speed_unit=ms`);if(!r.ok)throw 0;
+  const c=(await r.json()).current,w=c.weather_code,isS=[71,73,75,77,85,86].includes(w),isR=(w>=51&&w<=67)||(w>=80&&w<=82)||w>=95;
+  return{name:names[w]||'weather',temp:c.temperature_2m,wind:c.wind_speed_10m,snow:isS?{71:.3,73:.55,75:.9,77:.25,85:.45,86:.85}[w]:0,rain:isR?({51:.2,53:.3,55:.4,61:.35,63:.6,65:1,80:.4,81:.6,82:1}[w]??.4):0,
+    fog:w===45||w===48?clamp(1.1-c.visibility/2500,.35,1):0, // its visibility can read low under a clear sky, so fog needs a fog code
+    ...sky3(c.cloud_cover_low/100,c.cloud_cover_mid/100,c.cloud_cover_high/100)}}
 async function pull(){
-  try{const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${LAT}&longitude=${LON}&current=temperature_2m,rain,snowfall,weather_code,cloud_cover,wind_speed_10m,visibility&wind_speed_unit=ms`);
-    if(!r.ok)throw 0;const c=(await r.json()).current,w=c.weather_code;
-    const isS=[71,73,75,77,85,86].includes(w),isR=(w>=51&&w<=67)||(w>=80&&w<=82)||w>=95;
-    // The model's visibility can read low under a clear sky, so fog needs a fog code.
-    live={at:Date.now(),name:names[w]||'weather',temp:c.temperature_2m,cloud:c.cloud_cover/100,wind:c.wind_speed_10m,
-      snow:isS?clamp({71:.3,73:.55,75:.9,77:.25,85:.45,86:.85}[w]):0,rain:isR?clamp({51:.2,53:.3,55:.4,61:.35,63:.6,65:1,80:.4,81:.6,82:1}[w]??.4):0,
-      fog:w===45||w===48?clamp(1.1-c.visibility/2500,.35,1):0}}catch{}
+  for(const f of[met,openMeteo])try{const w=await f();if(!isFinite(w.temp+w.cloud+w.wind))throw 0;live={...w,at:Date.now()};break}catch{}
   try{const r=await fetch('https://services.swpc.noaa.gov/products/noaa-planetary-k-index.json');const j=await r.json(),e=j[j.length-1];const v=+(Array.isArray(e)?e[1]:e.Kp);if(isFinite(v))kp=v}catch{}}
-pull();setInterval(pull,15*6e4);
-const P={clear:{name:'clear',cloud:.05,wind:1},cloud:{name:'overcast',cloud:.95,wind:3},snow:{name:'snow',cloud:.85,snow:.5,wind:2},storm:{name:'blizzard',cloud:1,snow:1,wind:15},fog:{name:'fog',cloud:.6,fog:.8,wind:.5},rain:{name:'rain',cloud:1,rain:.7,wind:4}};
+pull();setInterval(pull,30*6e4);
+const P={clear:{name:'clear',wind:1,...sky3(0,0,.12)},cloud:{name:'cloudy',wind:3,...sky3(.72,.5,.3)},snow:{name:'snow',snow:.5,wind:2,...sky3(.9,.7,.5)},storm:{name:'blizzard',snow:1,wind:15,...sky3(1,1,1)},fog:{name:'fog',fog:.8,wind:.5,...sky3(.5,.2,0)},rain:{name:'rain',rain:.7,wind:4,...sky3(.95,.8,.5)}};
 function fronts(){const h=Date.now()/36e5,f=.5+.5*Math.sin(h*2.1)*Math.cos(h*.77+1),s=ss(.62,.95,f);
-  return{name:s>.6?'snow':s>.05?'light snow':f>.45?'cloudy':'clear',cloud:ss(.15,.65,f),snow:s*.8,wind:1+f*5,sim:true}}
+  return{name:s>.6?'snow':s>.05?'light snow':f>.45?'cloudy':f>.25?'partly cloudy':'clear',snow:s*.8,wind:1+f*5,sim:true,...sky3(ss(.3,.75,f),ss(.35,.8,f)*.8,ss(.05,.45,f)*.8)}}
 const weather=()=>S.wx!=='live'?P[S.wx]:live&&Date.now()-live.at<3*36e5?live:fronts();
 
 /* ---- eased state ---- */
@@ -63,11 +72,14 @@ let cur=null,lampSet=null,stoveSet=null,sound=false;
 function target(){const t=sceneTime(),{sun,moon}=sky(t),w=weather(),[summer,autumn]=season(t),[z,h,a]=pal(sun.alt);
   const cl=w.cloud||0,dark=ss(-5,-11,sun.alt),mg=ss(-3,3,moon.alt)*moon.lit,k=S.au==='off'?0:S.au==='strong'?1:clamp(((kp??2.5)+.3)/6,.12,1);
   const dim=1-.35*cl*ss(-4,2,sun.alt),mo=mg*ss(-3,-9,sun.alt)*(1-.65*cl);
-  const amb=a.map((v,i)=>v*dim+mo*[.030,.045,.085][i]);
-  const l=amb[0]*.3+amb[1]*.5+amb[2]*.2,room=amb.map(v=>lerp(v,l,.45)*.82);
-  const auto=sun.alt<0||l<.34?1:0,f=S.fire==='on'?1:S.fire==='off'?0:auto;
-  return{sun:place(sun),moon:place(moon),n:{summer,autumn,moonP:moon.phase,cloud:cl,snow:w.snow||0,rain:w.rain||0,fog:w.fog||0,wind:w.wind||0,aur:k*dark*1.1,star:dark*(1-.95*cl),
-    sunG:ss(-9,-1,sun.alt)*(1-.85*cl),moonG:ss(-2,2,moon.alt)*lerp(.35,1,dark),lamp:lampSet??f,stove:stoveSet??f,radio:tuned?1:0},
+  const amb0=a.map((v,i)=>v*dim+mo*[.030,.045,.085][i]),l=amb0[0]*.3+amb0[1]*.5+amb0[2]*.2;
+  const amb=amb0.map(v=>lerp(v,l*1.04,.45*cl)), // cloud greys the light as well as dimming it
+    room=amb.map(v=>lerp(v,l,.45)*.82);
+  const gloom=sun.alt<0||l<.34?1:0, // the lamp follows the dark, the stove follows the cold
+    cold=(S.time!=='pick'&&w.temp!=null?w.temp<8:summer<.5||autumn>.5)?1:0,
+    set=(v)=>S.fire==='on'?1:S.fire==='off'?0:v;
+  return{sun:place(sun),moon:place(moon),n:{summer,autumn,moonP:moon.phase,cloud:cl,cL:w.low||0,cM:w.mid||0,cH:w.high||0,snow:w.snow||0,rain:w.rain||0,fog:w.fog||0,wind:w.wind||0,aur:k*dark*1.1,star:dark,
+    sunG:ss(-9,-1,sun.alt)*(1-.85*cl),moonG:ss(-2,2,moon.alt)*lerp(.35,1,dark),lamp:lampSet??set(gloom),stove:stoveSet??set(cold),radio:tuned?1:0},
     v:{zen:z,hor:h,amb,room,sunC:sun.alt<6?[1,.52,.26]:[1,.85,.62]},alt:sun.alt,w,t}}
 function ease(g,k){if(!cur){cur=g;return}
   for(const i in g.n)cur.n[i]=i==='moonP'?g.n[i]:lerp(cur.n[i],g.n[i],k);
@@ -190,5 +202,5 @@ paint();face();
 if(!gl)$('fail').style.display='grid';
 else{cv.addEventListener('webglcontextlost',e=>{e.preventDefault();ready=false});cv.addEventListener('webglcontextrestored',()=>{U={};q*=.7;boot()});
   boot().then(()=>requestAnimationFrame(loop)).catch(e=>{console.error(e);$('fail').style.display='grid'})}
-window.cabin={S,change,shot(T){g=target();cur=null;ease(g,1);status(g);draw(T)},stop(){ready=false},get ready(){return ready},sky,sceneTime};
+window.cabin={presets:P,look:()=>target().n,S,change,shot(T){g=target();cur=null;ease(g,1);status(g);draw(T)},stop(){ready=false},get ready(){return ready},sky,sceneTime};
 }

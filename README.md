@@ -6,9 +6,9 @@ A lo-fi room to leave running: a small timber cabin near Abisko, in northern Swe
 
 ## What it does
 - The sun, moon and moon phase follow their real positions over Abisko. Tap the clock to switch between Abisko time and your own.
-- Weather comes from [Open-Meteo](https://open-meteo.com), and northern lights from NOAA's Kp index. If the weather feed can't be reached, the page makes up its own and says "simulated".
+- Weather comes from [MET Norway](https://api.met.no), with [Open-Meteo](https://open-meteo.com) as backup. Low, middle and high cloud are drawn separately and change the light. Northern lights follow NOAA's Kp index. If neither weather feed can be reached, the page makes up its own and says "simulated".
 - The view changes by date: snow, summer, and gold birches in September.
-- Tap the lamp or stove to light it. Tap the radio for live [Sveriges Radio](https://om.sverigesradio.se/lankar-till-ljudstrommar-for-alla-kanaler): SR Sápmi, P4 Norrbotten, P2 and P4 Plus.
+- The stove burns when it's cold (below 8 °C) and the lamp is lit when it's dark. Tap either to change it. Tap the radio for live [Sveriges Radio](https://om.sverigesradio.se/lankar-till-ljudstrommar-for-alla-kanaler): SR Sápmi, P4 Norrbotten, P2 and P4 Plus.
 - Settings has any hour, month, weather or season, wind and fire sounds, and a lite mode for slow screens.
 
 ## Structure
